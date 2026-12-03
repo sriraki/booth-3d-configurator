@@ -10,7 +10,9 @@ import {
   arrangementBounds, STALL_ROLE, STALL_ANGLES, stallCamera, itemCamera, ITEM_LABEL,
   type StallAngle,
 } from './booth';
-import { TOTAL_H, TV_DEFAULT_IDX, TV_SIZES, AISLE_W, LED_8X6_IDX } from './constants';
+import {
+  TOTAL_H, TV_DEFAULT_IDX, TV_SIZES, AISLE_W, TV_65_IDX, DEEP_WALL_T,
+} from './constants';
 import type { Config, ItemType, Placement, StallId, Tv, TvMedia } from './types';
 import {
   DEFAULT_ARTWORK, buildArtworkTexture, loadImage, surfacePrint, surfaceLabel,
@@ -22,61 +24,56 @@ import * as store from './storage';
  *  sides, the furniture kit, seating. A session saved against an older design
  *  would otherwise pin defaults the design has since moved on from, so it
  *  starts from the new one. Artwork and screen media are kept either way. */
-const CFG_REV = 13;
+const CFG_REV = 14;
 
 const INITIAL: Config = {
-  width: 6, depth: 3, openSides: 2, mirror: true,
-  companyName: 'DEPARTMENT OF TECHNICAL EDUCATION',
-  partner: true,
+  // The collegiate and technical stalls are one room now: 6 x 6 m, three
+  // sides open, back wall only. DIE keeps its own 6 x 3 footprint.
+  width: 6, depth: 6, openSides: 3, mirror: true,
+  companyName: 'COMMISSIONERATE OF COLLEGIATE & TECHNICAL EDUCATION',
+  partner: false,
   partnerName: 'COMMISSIONERATE OF COLLEGIATE EDUCATION',
   third: true,
   thirdName: 'DEPARTMENT OF INTERMEDIATE EDUCATION',
   thirdOpenSides: 2,
   thirdMirror: true,          // opens its front and its left
   kit: {
-    // DTE and DIE are designed stands, placed to the client's drawing rather
-    // than derived from floor area. Each stall's screen sits on its 3 m wall.
     a: {
-      tvs: 1, tvSizeIdx: LED_8X6_IDX,
-      layout: [
-        { type: 'steps', x: -2.22, z: 0.30 },          // models, open corner
-        { type: 'counter', x: 2.22, z: 0.78, rotY: -0.45 },   // helpdesk, screen side
-        { type: 'table', x: 0.10, z: 0.60 },
-        { type: 'cabinet', x: -2.45, z: -1.20 },
-        { type: 'bin', x: 2.75, z: -1.10 },
+      w: 6, d: 6,
+      // Built-up 2 ft back wall, 45-degree wings at the front corners and the
+      // square column that carries the middle of a 6 m fascia run.
+      wallT: DEEP_WALL_T, wings: true, centreColumn: true,
+      // One 65 inch set centred on each run of three back-wall panels:
+      // panels 0-2 centre on t = 1.5, panels 3-5 on t = 4.5.
+      tvLayout: [
+        { wall: 'back', t: 1.5, sizeIdx: TV_65_IDX },
+        { wall: 'back', t: 4.5, sizeIdx: TV_65_IDX },
       ],
-    },
-    // CCE carries the two scale models, one per display table.
-    b: {
-      tvs: 1, tvSizeIdx: LED_8X6_IDX,
       layout: [
-        { type: 'modelMentorship', x: -1.45, z: -0.75 },
-        { type: 'modelAedp', x: 0.65, z: -0.75 },
-        { type: 'counter', x: 2.25, z: 0.60, rotY: -0.45 },   // helpdesk, open corner
-        { type: 'kiosk', x: 2.50, z: -0.90, rotY: 0.6 },
-        { type: 'cabinet', x: -2.50, z: 0.60 },
-        { type: 'bin', x: 2.80, z: 1.15 },
+        // Back wall: the two scale-model tables, one under each screen.
+        { type: 'modelMentorship', x: -1.05, z: -1.85 },
+        { type: 'modelAedp', x: 0.95, z: -1.85 },
+        { type: 'cabinet', x: -2.50, z: -1.90 },
+        { type: 'kiosk', x: 2.60, z: -1.90, rotY: -0.5 },
+        // Mid floor: the project display steps and the seating.
+        { type: 'steps', x: -2.30, z: 0.10, rotY: 0.25 },
+        { type: 'table', x: 1.90, z: 0.60 },
+        // Frontage: helpdesk toward the middle of the open side.
+        { type: 'counter', x: -1.00, z: 2.00, rotY: 0.2 },
+        { type: 'bin', x: 2.75, z: 1.90 },
       ],
     },
     c: {
-      // A 55 inch set, centred on the 3 m wall so it sits in the book wall's
-      // niche. The wall-mounted screen shows THROUGH the open-backed niche,
-      // which is what puts it in the recess rather than in front of it.
+      w: 6, d: 3,
       tvs: 1, tvSizeIdx: TV_DEFAULT_IDX,
-      // The 5th panel of the 6 m back wall is centred on x = +1.5:
-      // panel i sits at -W/2 + i + 0.5, so i = 4 lands at 1.5.
       panels: [{ wall: 'back', i: 4, title: 'HACKATHON' }],
       layout: [
         { type: 'bookwallU', x: 2.775, z: 0, rotY: -Math.PI / 2 },
-        // Dead centre of the stall: x = 0, z = 0 in a 6 x 3 m footprint.
         { type: 'modelcase', x: 0, z: 0 },
-        // Instructor and four students in front of the Hackathon panel.
         { type: 'figureGroup', x: 1.50, z: -0.95 },
-        { type: 'counter', x: -2.45, z: 0.55, rotY: 0.45 },   // helpdesk, open corner
+        { type: 'counter', x: -2.45, z: 0.55, rotY: 0.45 },
         { type: 'table', x: -1.70, z: -0.62 },
-        // The photo frame stands at the exit, turned to the aisle.
         { type: 'photobooth', x: -1.00, z: 1.15, rotY: 0.35 },
-        // Uniform mannequins either side of the frontage.
         { type: 'mannequinGirl', x: -2.60, z: 1.20, rotY: 0.2 },
         { type: 'mannequinBoy', x: 1.90, z: 1.20, rotY: -0.2 },
         { type: 'bin', x: 2.40, z: -1.25 },
@@ -85,7 +82,7 @@ const INITIAL: Config = {
   },
   logo: null,
   carpet: '#6b6e72', fasciaColor: '#ffffff', fasciaTextColor: '#14181c',
-  showSpotBeams: false, showHall: true, ambient: 0.62, chairsPerTable: 3,
+  showSpotBeams: false, showHall: false, ambient: 0.62, chairsPerTable: 3,
   rev: CFG_REV,
 };
 
@@ -805,8 +802,9 @@ export default function App() {
           }}
           onPointerMissed={() => setSelected(null)}
         >
-          <color attach="background" args={[cfg.showHall ? '#cfcdc8' : '#1a1d21']} />
-          <fog attach="fog" args={[cfg.showHall ? '#cfcdc8' : '#1a1d21', 44, 96]} />
+          <color attach="background" args={[cfg.showHall ? '#cfcdc8' : '#000000']} />
+          <fog attach="fog" args={[cfg.showHall ? '#cfcdc8' : '#000000',
+            cfg.showHall ? 44 : 16, cfg.showHall ? 96 : 54]} />
           <Capture sink={three} />
           <CameraRig view={view} cfg={cfg} stall={stall} placements={placements}
             controls={controls} />

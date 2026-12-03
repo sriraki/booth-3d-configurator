@@ -44,6 +44,12 @@ export const TV_SIZES: TvSize[] = [
 ];
 
 export const LED_8X6_IDX = TV_SIZES.findIndex((t) => t.label === '8 × 6 ft LED');
+export const TV_65_IDX = TV_SIZES.findIndex((t) => t.label === '65"');
+
+/** Built-up wall and front structure, from the client's plan (feet). */
+export const DEEP_WALL_T = 0.610;   // 2 ft
+export const WING = 0.610;          // 2 ft x 2 ft, 2.83 ft on the diagonal
+export const COLUMN = 0.610;        // 2 ft square
 
 export const TV_DEFAULT_IDX = 3;   // 55"
 export const TV_CENTRE_H = 1.4;    // standing eye line

@@ -6,6 +6,7 @@ import {
   COUNTER, KIOSK, CABINET, RTABLE, CHAIR, BIN, TV_SIZES, TV_DEPTH, tvCentreH,
   AISLE_W, STEP, STEP_HEIGHTS, STEP_LABEL_H, STEP_TOPICS,
   GCASE, STANDEE, PHOTO, MCASE, MCASE_TITLE, DTABLE, MODEL_TITLES, BWALL, MANNEQUIN,
+  WING, COLUMN,
 } from './constants';
 import {
   wallsFor, fasciaEdges, panelsOnWall, wallPoint, wallLength, edgeLength, edgePoint,
@@ -116,8 +117,16 @@ function Walls({ cfg, ctx, panelTex }: {
 }) {
   const { width: W, depth: D } = cfg;
   const walls = wallsFor(cfg.openSides, cfg.mirror);
+  const deep = cfg.wallT && cfg.wallT > WALL_T ? cfg.wallT : 0;
   return (
     <group>
+      {/* the solid mass of a built-up back wall, behind its graphic face */}
+      {deep > 0 && walls.includes('back') && (
+        <mesh position={[0, PANEL_ZONE_H / 2, -D / 2 + deep / 2]} castShadow receiveShadow>
+          <boxGeometry args={[W, PANEL_ZONE_H, deep]} />
+          <meshStandardMaterial color="#e9e6df" roughness={0.9} />
+        </mesh>
+      )}
       {walls.map((w) => {
         const n = panelsOnWall(w, W, D);
         const len = wallLength(w, W, D);
@@ -125,8 +134,13 @@ function Walls({ cfg, ctx, panelTex }: {
           <group key={w}>
             {Array.from({ length: n }, (_, i) => {
               const p = wallPoint(w, i + 0.5, W, D);
+              // A built-up wall is a solid mass: its graphic face sits at the
+              // INNER edge of that depth, so the floor the plan draws is the
+              // floor you get rather than the floor plus the wall.
+              const inset = deep && w === 'back' ? deep - WALL_T : 0;
               return (
-                <group key={`p${i}`} position={[p.x, PANEL_ZONE_H / 2, p.z]} rotation={[0, p.rotY, 0]}>
+                <group key={`p${i}`} position={[p.x, PANEL_ZONE_H / 2, p.z + inset]}
+                  rotation={[0, p.rotY, 0]}>
                   <mesh castShadow receiveShadow>
                     <boxGeometry args={[PANEL_LEAF, PANEL_ZONE_H, WALL_T]} />
                     <meshStandardMaterial {...PANEL_MAT} />
@@ -140,8 +154,9 @@ function Walls({ cfg, ctx, panelTex }: {
             })}
             {Array.from({ length: n + 1 }, (_, i) => {
               const p = wallPoint(w, i, W, D);
+              const uz = deep && w === 'back' ? p.z + deep - WALL_T : p.z;
               return (
-                <mesh key={`u${i}`} position={[p.x, (TOTAL_H - FASCIA_H) / 2, p.z]} rotation={[0, p.rotY, 0]} castShadow>
+                <mesh key={`u${i}`} position={[p.x, (TOTAL_H - FASCIA_H) / 2, uz]} rotation={[0, p.rotY, 0]} castShadow>
                   <boxGeometry args={[POST_W, TOTAL_H - FASCIA_H, WALL_T * 1.3]} />
                   <meshStandardMaterial {...ALU} />
                 </mesh>
@@ -150,7 +165,7 @@ function Walls({ cfg, ctx, panelTex }: {
             {/* top rail capping the panel zone */}
             <mesh
               position={
-                w === 'back' ? [0, PANEL_ZONE_H, -D / 2]
+                w === 'back' ? [0, PANEL_ZONE_H, -D / 2 + (deep ? deep - WALL_T : 0)]
                   : [w === 'left' ? -W / 2 : W / 2, PANEL_ZONE_H, 0]
               }
               rotation={[0, w === 'back' ? 0 : Math.PI / 2, 0]}
@@ -338,6 +353,62 @@ function Hall({ cfg, view }: { cfg: Config; view: string }) {
           </group>
         ))}
       </>}
+    </group>
+  );
+}
+
+/**
+ * Front structure from the client's plan: a 45-degree solid wing at each
+ * front corner and a square column on the centre line. The column is not
+ * decoration -- a 6 m fascia run needs carrying in the middle, and that is
+ * what it is there for.
+ */
+function FrontPiers({ cfg }: { cfg: Config }) {
+  const { width: W, depth: D } = cfg;
+  const h = PANEL_ZONE_H;
+  const SOLID = { color: '#e9e6df', roughness: 0.9 };
+
+  /**
+   * A solid prism from three points given in the stall's own plan (x, z).
+   * The shape is laid out so that rotating -90 degrees about X puts shape-X
+   * on world X and shape-Y on world -Z, and the extrusion stands up in Y --
+   * which is why the points go in as (x, -z) and no scaling is involved.
+   * Mirroring with a negative scale was the bug: it put the wings outside
+   * the stall and flipped their faces.
+   */
+  const prism = (pts: [number, number][]) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(pts[0][0], -pts[0][1]);
+    sh.lineTo(pts[1][0], -pts[1][1]);
+    sh.lineTo(pts[2][0], -pts[2][1]);
+    sh.closePath();
+    return new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
+  };
+
+  const wings = useMemo(() => {
+    if (!cfg.wings) return [];
+    return ([-1, 1] as const).map((e) => prism([
+      [e * (W / 2), D / 2],
+      [e * (W / 2) - e * WING, D / 2],
+      [e * (W / 2), D / 2 - WING],
+    ]));
+  }, [cfg.wings, W, D, h]);
+
+  return (
+    <group>
+      {wings.map((g, i) => (
+        <group key={i} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh geometry={g} castShadow receiveShadow>
+            <meshStandardMaterial {...SOLID} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
+      {cfg.centreColumn && (
+        <mesh position={[0, h / 2, D / 2 - COLUMN / 2]} castShadow receiveShadow>
+          <boxGeometry args={[COLUMN, h, COLUMN]} />
+          <meshStandardMaterial {...SOLID} />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -2162,6 +2233,7 @@ function Stall({
   }), []);
 
   const { width: W, depth: D } = cfg;
+  const deepWall = cfg.wallT && cfg.wallT > WALL_T ? cfg.wallT : 0;
 
   const ctx: SurfaceCtx = {
     ns: nsOf(stall),
@@ -2174,14 +2246,18 @@ function Stall({
       <Carpet cfg={cfg} />
       <Walls cfg={cfg} ctx={ctx} panelTex={panelTex} />
       <Fascia cfg={cfg} texFor={texFor} ctx={ctx} />
+      <FrontPiers cfg={cfg} />
       <Lighting cfg={cfg} />
       <TrimLight cfg={cfg} />
 
       {tvs.map((t) => {
         const p = wallPoint(t.wall, t.t, W, D);
+        // A built-up wall's face is set back by its own depth; without this
+        // the screen is mounted inside the mass of the wall and never seen.
+        const inset = deepWall && t.wall === 'back' ? deepWall - WALL_T : 0;
         return (
           <group key={t.id}
-            position={[p.x, tvCentreH(TV_SIZES[t.sizeIdx].h, PANEL_ZONE_H), p.z]}
+            position={[p.x, tvCentreH(TV_SIZES[t.sizeIdx].h, PANEL_ZONE_H), p.z + inset]}
             rotation={[0, p.rotY, 0]}>
             <group position={[0, 0, WALL_T / 2 + TV_DEPTH / 2 + 0.02]}>
               <TvUnit id={`tv:${t.id}`} sizeIdx={t.sizeIdx}
@@ -2274,7 +2350,7 @@ export default function Scene({
           the hall it is the studio sweep the stall sits on. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[80, 80]} />
-        <meshStandardMaterial color={cfg.showHall ? '#d9d3c7' : '#6e4b4b'} roughness={1} />
+        <meshStandardMaterial color={cfg.showHall ? '#d9d3c7' : '#050505'} roughness={1} />
       </mesh>
 
       {cfg.showHall && <Hall cfg={cfg} view={view} />}

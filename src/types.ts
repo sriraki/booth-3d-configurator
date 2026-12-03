@@ -31,6 +31,17 @@ export type Kit = Partial<Record<ItemType, number>> & {
   layout?: { type: ItemType; x: number; z: number; rotY?: number }[];
   /** Printed titles fixed to named wall panels; artwork dropped on top wins. */
   panels?: { wall: WallId; i: number; title: string }[];
+  /** This stall's own footprint, when it differs from the shared one. */
+  w?: number;
+  d?: number;
+  /** Depth of a built-up back wall, in place of a 50 mm shell panel. */
+  wallT?: number;
+  /** 45-degree solid wings at the two front corners. */
+  wings?: boolean;
+  /** Square column on the centre line of the frontage, carrying the fascia. */
+  centreColumn?: boolean;
+  /** Screens placed by hand rather than laid out from the area. */
+  tvLayout?: { wall: WallId; t: number; sizeIdx: number }[];
 };
 
 export interface Tv {
@@ -59,6 +70,10 @@ export interface Config {
   kit: Partial<Record<StallId, Kit>>;
   /** Design revision. A saved session from an older one starts fresh. */
   rev: number;
+  // Per-stall structure, filled in by stallCfg from that stall's kit.
+  wallT?: number;
+  wings?: boolean;
+  centreColumn?: boolean;
   logo: string | null;      // data URL
   carpet: string;
   fasciaColor: string;

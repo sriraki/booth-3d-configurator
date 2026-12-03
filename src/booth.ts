@@ -37,18 +37,34 @@ export const stallsOf = (cfg: Config): StallId[] =>
 export const stallOf = (x: { stall?: StallId }): StallId => x.stall ?? 'a';
 
 export const STALL_ROLE: Record<StallId, string> = {
-  a: 'front', b: 'rear', c: 'diagonal',
+  a: 'main', b: 'rear', c: 'diagonal',
 };
+
+/** A stall's own footprint: its kit's, else the shared one. */
+export const footprintOf = (cfg: Config, s: StallId) => ({
+  w: cfg.kit?.[s]?.w ?? cfg.width,
+  d: cfg.kit?.[s]?.d ?? cfg.depth,
+});
 
 /** The config as that stall sees it: its own name and its own open sides.
  *  'b' carries the opposite `mirror` because it is turned 180 degrees -- the
  *  flip and the rotation cancel, leaving both stalls open on the SAME flank
  *  of the block, their two openings parallel and continuous. */
 export function stallCfg(cfg: Config, s: StallId): Config {
-  if (s === 'a') return cfg;
-  if (s === 'b') return { ...cfg, mirror: !cfg.mirror, companyName: cfg.partnerName };
+  const k = cfg.kit?.[s];
+  // A stall's own footprint and built structure ride on its derived config,
+  // so everything downstream sees them without threading extra props.
+  const own = {
+    width: (k?.w ?? cfg.width) as Config['width'],
+    depth: (k?.d ?? cfg.depth) as Config['depth'],
+    wallT: k?.wallT,
+    wings: k?.wings,
+    centreColumn: k?.centreColumn,
+  };
+  if (s === 'a') return { ...cfg, ...own };
+  if (s === 'b') return { ...cfg, ...own, mirror: !cfg.mirror, companyName: cfg.partnerName };
   return {
-    ...cfg,
+    ...cfg, ...own,
     openSides: cfg.thirdOpenSides,
     mirror: cfg.thirdMirror,
     companyName: cfg.thirdName,
@@ -68,14 +84,16 @@ export interface Pose { x: number; z: number; rotY: number; flip: boolean }
 export const DIAG_SHOULDER = 1;
 
 export function stallPose(cfg: Config, s: StallId): Pose {
-  const back = cfg.depth / 2 + WALL_T / 2;   // half the back-to-back block
+  const a = footprintOf(cfg, 'a');
+  const back = a.d / 2 + WALL_T / 2;          // half the back-to-back block
   if (s === 'a') return { x: 0, z: back, rotY: 0, flip: false };
   if (s === 'b') return { x: 0, z: -back, rotY: Math.PI, flip: true };
   // Diagonally off the block's far corner, a walkway clear of it, facing the
   // same way as the front stall so its frontage opens onto that walkway.
+  const c = footprintOf(cfg, 'c');
   return {
-    x: cfg.width + DIAG_SHOULDER,
-    z: -(back + AISLE_W + cfg.depth / 2),
+    x: a.w + DIAG_SHOULDER,
+    z: -(back + AISLE_W + c.d / 2),
     rotY: 0,
     flip: false,
   };
@@ -175,10 +193,11 @@ export function arrangementBounds(cfg: Config) {
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const s of stallsOf(cfg)) {
     const p = stallPose(cfg, s);
-    minX = Math.min(minX, p.x - cfg.width / 2);
-    maxX = Math.max(maxX, p.x + cfg.width / 2);
-    minZ = Math.min(minZ, p.z - cfg.depth / 2);
-    maxZ = Math.max(maxZ, p.z + cfg.depth / 2);
+    const f = footprintOf(cfg, s);
+    minX = Math.min(minX, p.x - f.w / 2);
+    maxX = Math.max(maxX, p.x + f.w / 2);
+    minZ = Math.min(minZ, p.z - f.d / 2);
+    maxZ = Math.max(maxZ, p.z + f.d / 2);
   }
   return {
     minX, maxX, minZ, maxZ,
@@ -188,8 +207,10 @@ export function arrangementBounds(cfg: Config) {
 }
 
 /** Front-to-back size of the back-to-back block alone. */
-export const pairDepth = (cfg: Config) =>
-  cfg.partner ? cfg.depth * 2 + WALL_T : cfg.depth;
+export const pairDepth = (cfg: Config) => {
+  const a = footprintOf(cfg, 'a');
+  return cfg.partner ? a.d * 2 + WALL_T : a.d;
+};
 
 export const wallLength = (w: WallId, W: number, D: number) => (w === 'back' ? W : D);
 
@@ -387,6 +408,10 @@ export const autoLayoutAll = (cfg: Config): Placement[] =>
   stallsOf(cfg).flatMap((s) => autoLayout(cfg, s));
 
 export function autoTvs(cfg: Config, stall: StallId = 'a'): Tv[] {
+  const placed = cfg.kit?.[stall]?.tvLayout;
+  if (placed) {
+    return placed.map((t, i) => ({ id: `${stall}-tv-${i}`, stall, ...t }));
+  }
   const sizeIdx = cfg.kit?.[stall]?.tvSizeIdx ?? TV_DEFAULT_IDX;
   const c = countsFor(cfg, stall);
   cfg = stallCfg(cfg, stall);
@@ -501,22 +526,24 @@ export interface Specs {
 }
 
 export function computeSpecs(cfg: Config, placements: Placement[], tvs: Tv[]): Specs {
-  const W = cfg.width, D = cfg.depth;
   const stalls = stallsOf(cfg);
-  // Two stalls means two of everything structural. The BOM a fabricator
-  // works from has to cover the whole build, not one half of it.
-  const area = W * D * stalls.length;
+  // Every stall measured on its own footprint: they need not be alike. The
+  // BOM a fabricator works from has to cover the whole build.
+  const area = stalls.reduce((a, s) => {
+    const f = footprintOf(cfg, s);
+    return a + f.w * f.d;
+  }, 0);
 
   const panelCount = stalls.reduce((a, s) => {
     const sc = stallCfg(cfg, s);
     return a + wallsFor(sc.openSides, sc.mirror)
-      .reduce((b, w) => b + panelsOnWall(w, W, D), 0);
+      .reduce((b, w) => b + panelsOnWall(w, sc.width, sc.depth), 0);
   }, 0);
 
   const fasciaLen = stalls.reduce((a, s) => {
     const sc = stallCfg(cfg, s);
     return a + fasciaEdges(sc.openSides, sc.mirror)
-      .reduce((b, e) => b + edgeLength(e, W, D), 0);
+      .reduce((b, e) => b + edgeLength(e, sc.width, sc.depth), 0);
   }, 0);
 
   // Fascia prints 2970 of every 3000 mm, and 260 of the 300 mm band.
