@@ -589,7 +589,7 @@ export function SpecPanel({ cfg, specs, onPng, onTxt }: {
       <div className="block">
         <div className="bar"><div className="fill" style={{
           width: `${Math.min(100, specs.density * 100)}%`,
-          background: specs.density > 0.5 ? '#e0603a' : '#3f9e6a',
+          background: specs.density > 0.5 ? '#e0603a' : '#2f6fd0',
         }} /></div>
         <Row label="Committed" value={`${f1(specs.floorUsed)} of ${specs.area} sqm (${Math.round(specs.density * 100)}%)`} />
       </div>

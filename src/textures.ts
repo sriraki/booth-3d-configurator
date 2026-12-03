@@ -325,7 +325,7 @@ export function makePhotoBackdrop(title: string, accent = '#15306d') {
     ctx.fillRect(0, 0, w, h);
 
     // a gold frame to stand inside
-    ctx.strokeStyle = '#d9b26a';
+    ctx.strokeStyle = '#c9a227';
     ctx.lineWidth = h * 0.012;
     const m = h * 0.07;
     ctx.strokeRect(m, m, w - m * 2, h - m * 2);
@@ -339,7 +339,7 @@ export function makePhotoBackdrop(title: string, accent = '#15306d') {
     ctx.font = `700 ${size}px Helvetica, Arial, sans-serif`;
     ctx.fillText(title, w / 2, h * 0.17);
 
-    ctx.fillStyle = '#d9b26a';
+    ctx.fillStyle = '#c9a227';
     const s2 = fitText(ctx, '# PHOTO BOOTH', w * 0.4, h * 0.045);
     ctx.font = `700 ${s2}px Helvetica, Arial, sans-serif`;
     ctx.fillText('# PHOTO BOOTH', w / 2, h * 0.87);
@@ -389,7 +389,7 @@ export function makeMentorshipHeader() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    ctx.fillStyle = '#ffc425';
+    ctx.fillStyle = '#d8bb62';
     let size = fitText(ctx, 'ANNA–AKKA MENTORSHIP', w * 0.86, h * 0.26);
     ctx.font = `800 ${size}px Helvetica, Arial, sans-serif`;
     ctx.fillText('ANNA–AKKA MENTORSHIP', w / 2, h * 0.3);
@@ -445,9 +445,9 @@ export function makeFloralFrame(wM: number, hM: number, openW: number, openH: nu
     ctx.lineWidth = Math.max(1, w * 0.004);
     ctx.strokeRect(ox, oy, ow, oh);
 
-    const PAL = ['#7b3fd1', '#9b59d0', '#c0398f', '#e05a9a', '#f0a0c0',
-      '#e8721c', '#f0b400', '#17a398', '#2f7d3f', '#5bbf6a'];
-    const LEAF = ['#2f7d3f', '#3f9d52', '#17a398', '#6fbf73', '#8dc63f'];
+    const PAL = ['#3b3f8f', '#4a5fa8', '#6f2b2b', '#4a7fb5', '#8fb3d9',
+      '#1f5f8f', '#c9a227', '#1f5f8f', '#4a6b86', '#8fb3d9'];
+    const LEAF = ['#4a6b86', '#4a7fb5', '#1f5f8f', '#a8c0d6', '#c3ceda'];
 
     const leaf = (x: number, y: number, r: number, a: number, c: string) => {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -499,7 +499,7 @@ export function makeFloralFrame(wM: number, hM: number, openW: number, openH: nu
       } else {
         const r = Math.min(w, h) * (0.028 + rnd() * 0.042);
         const c = PAL[Math.floor(rnd() * PAL.length)];
-        const mid = ['#f0b400', '#f0a0c0', '#ffffff'][Math.floor(rnd() * 3)];
+        const mid = ['#c9a227', '#8fb3d9', '#ffffff'][Math.floor(rnd() * 3)];
         bloom(x, y, r, c, mid, 5 + Math.floor(rnd() * 4));
       }
       // a few dots, as the reference has
@@ -514,7 +514,7 @@ export function makeFloralFrame(wM: number, hM: number, openW: number, openH: nu
 }
 
 /** A title printed across a wall panel, centred. */
-export function makePanelTitle(title: string, bg = '#11224a', fg = '#ffc425') {
+export function makePanelTitle(title: string, bg = '#11224a', fg = '#d8bb62') {
   return canvasTexture(0.96, 2.18, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, bg);
@@ -555,7 +555,7 @@ export function makeCccRiser() {
     let size = fitText(ctx, 'FROM CLASSROOM TO CAREER', w * 0.9, h * 0.42);
     ctx.font = `800 ${size}px Helvetica, Arial, sans-serif`;
     ctx.fillText('FROM CLASSROOM TO CAREER', w / 2, h * 0.38);
-    ctx.fillStyle = '#c08f2a';
+    ctx.fillStyle = '#b08b2e';
     size = fitText(ctx, 'PRODUCTION CUM TRAINING CENTRE', w * 0.82, h * 0.24);
     ctx.font = `700 ${size}px Helvetica, Arial, sans-serif`;
     ctx.fillText('PRODUCTION CUM TRAINING CENTRE', w / 2, h * 0.68);

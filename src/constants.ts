@@ -161,6 +161,29 @@ export const ITEM_EXTENT: Record<string, [number, number, number]> = {
   figureGroup: [1.5, 1.75, 1.0],
 };
 
+/**
+ * Approved palette for government stall work. Pink, orange, green and yellow
+ * are party colours and are not used as design colours anywhere on the stand.
+ * Timber, card, soil, skin and the colour of the lamps themselves are
+ * materials, not brand colours, and are left alone.
+ */
+export const GOV = {
+  navy: '#11224a',
+  navyMid: '#1d3f7a',
+  blue: '#2f6fd0',
+  blueDeep: '#1769d6',
+  steel: '#4a7fb5',
+  sky: '#8fb3d9',
+  teal: '#1f5f8f',
+  indigo: '#3b3f8f',
+  slate: '#8fa3b8',
+  slateLt: '#c3ceda',
+  maroon: '#6f2b2b',
+  gold: '#c9a227',
+  goldLt: '#d8bb62',
+  charcoal: '#2a3238',
+};
+
 export const SIZES = [3, 4, 5, 6] as const;
 
 /** Clear walkway between blocks of stalls, metres. */

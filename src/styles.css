@@ -6,7 +6,7 @@
   --fg: #e6eaee;
   --mut: #8d979f;
   --acc: #2f81f7;
-  --warn: #e0a03a;
+  --warn: #c9a227;
   --danger: #e0603a;
   --radius: 7px;
 }
@@ -173,7 +173,7 @@ h2 .check.tight input { width: 11px; height: 11px; }
 .artmeta .tiny { margin-top: 2px; font-style: normal; }
 
 .dpi { font-size: 10px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-.dpi.ok   { color: #4fb286; }
+.dpi.ok   { color: #2f6fd0; }
 .dpi.soft { color: var(--warn); }
 .dpi.bad  { color: var(--danger); }
 

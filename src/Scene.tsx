@@ -686,7 +686,7 @@ function RobotArm() {
       </mesh>
       <mesh position={[0, 0.1, 0]} castShadow>
         <cylinderGeometry args={[0.052, 0.058, 0.12, 20]} />
-        <meshStandardMaterial color="#f2a81d" metalness={0.25} roughness={0.45} />
+        <meshStandardMaterial color="#c3ceda" metalness={0.25} roughness={0.45} />
       </mesh>
       <mesh position={[0, 0.17, 0]}>
         <sphereGeometry args={[0.055, 18, 14]} />
@@ -696,7 +696,7 @@ function RobotArm() {
       <group position={[0, 0.17, 0]} rotation={[0.72, 0, 0]}>
         <mesh position={[0, 0.11, 0]} castShadow>
           <boxGeometry args={[0.062, 0.23, 0.052]} />
-          <meshStandardMaterial color="#f2a81d" metalness={0.25} roughness={0.45} />
+          <meshStandardMaterial color="#c3ceda" metalness={0.25} roughness={0.45} />
         </mesh>
         <mesh position={[0, 0.23, 0]}>
           <sphereGeometry args={[0.042, 16, 12]} />
@@ -706,7 +706,7 @@ function RobotArm() {
         <group position={[0, 0.23, 0]} rotation={[-1.35, 0, 0]}>
           <mesh position={[0, 0.095, 0]} castShadow>
             <boxGeometry args={[0.05, 0.2, 0.044]} />
-            <meshStandardMaterial color="#f2a81d" metalness={0.25} roughness={0.45} />
+            <meshStandardMaterial color="#c3ceda" metalness={0.25} roughness={0.45} />
           </mesh>
           <mesh position={[0, 0.2, 0]}>
             <cylinderGeometry args={[0.028, 0.028, 0.035, 14]} />
@@ -776,13 +776,13 @@ function SolarFarm() {
         <group key={`${x}${z}`} position={[x - 0.03, 0.06, z]}>
           <mesh position={[0, 0.028, 0]}>
             <cylinderGeometry args={[0.003, 0.004, 0.055, 6]} />
-            <meshStandardMaterial color="#3f7a35" roughness={0.9} />
+            <meshStandardMaterial color="#5a6f80" roughness={0.9} />
           </mesh>
           {[0, 2.1, 4.2].map((a) => (
             <mesh key={a} position={[Math.sin(a) * 0.018, 0.05, Math.cos(a) * 0.018]}
               rotation={[0.5, a, 0]}>
               <coneGeometry args={[0.014, 0.038, 5]} />
-              <meshStandardMaterial color="#56a349" roughness={0.85} />
+              <meshStandardMaterial color="#6f8699" roughness={0.85} />
             </mesh>
           ))}
         </group>
@@ -854,7 +854,7 @@ function Vitrine({ w, d, h, y }: { w: number; d: number; h: number; y: number })
 /** Glass book display: plinth, three lit shelves, books. */
 function GlassCase() {
   const { w, d, plinth, glass, shelves } = GCASE;
-  const spine = ['#8d2f2f', '#1f4d7a', '#2f6b45', '#8a6a2a', '#4a3570', '#a04a1e'];
+  const spine = ['#6f2b2b', '#1f4d7a', '#1d3f7a', '#5f6b75', '#3b3f8f', '#11224a'];
   return (
     <group>
       <mesh position={[0, plinth / 2, 0]} castShadow receiveShadow>
@@ -956,7 +956,7 @@ function PhotoFrame({ tex }: { tex: THREE.Texture }) {
       {/* where to stand */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, -0.5]}>
         <ringGeometry args={[0.3, 0.36, 36]} />
-        <meshBasicMaterial color="#c0398f" toneMapped={false} />
+        <meshBasicMaterial color="#6f2b2b" toneMapped={false} />
       </mesh>
       <pointLight position={[0, cy + 0.4, 0.6]} intensity={4} distance={2.6}
         color="#fff0d8" />
@@ -974,7 +974,7 @@ function BookWallU() {
   const { w, d, h, col, nicheBottom, nicheTop, shelves } = BWALL;
   const FRAME = { color: '#3a2b23', roughness: 0.68, metalness: 0.05 };
   const nicheW = w - col * 2;
-  const spine = ['#8d2f2f', '#1f4d7a', '#2f6b45', '#8a6a2a', '#4a3570', '#a04a1e'];
+  const spine = ['#6f2b2b', '#1f4d7a', '#1d3f7a', '#5f6b75', '#3b3f8f', '#11224a'];
 
   const column = (sx: number) => (
     <group position={[sx * (w / 2 - col / 2), 0, 0]}>
@@ -1059,7 +1059,7 @@ function BookWallU() {
         {[-0.5, -0.1, 0.35, 0.7].map((x, i) => (
           <mesh key={x} position={[x, -(h - nicheTop) / 2 + 0.12, 0]} castShadow>
             <boxGeometry args={[0.1, 0.14 + (i % 2) * 0.05, 0.1]} />
-            <meshStandardMaterial color={['#c8a24a', '#9ab5c8', '#c08a6a', '#8fae92'][i]}
+            <meshStandardMaterial color={['#c8a24a', '#9ab5c8', '#c08a6a', '#8fa3b8'][i]}
               roughness={0.6} metalness={0.2} />
           </mesh>
         ))}
@@ -1092,8 +1092,8 @@ function BookWallU() {
 // Built to sit inside the 4 ft x 2 ft vitrine, so everything is at 1:20-ish.
 
 const CCC = {
-  navy: '#1b2a4a', cream: '#f0e6cf', gold: '#d8a93c',
-  slate: '#8fa3b8', sage: '#a8bfae', amber: '#e8a33d',
+  navy: '#1b2a4a', cream: '#f0e6cf', gold: '#c9a227',
+  slate: '#8fa3b8', sage: '#5f7488', amber: '#4a7fb5',
 };
 
 const CCC_STATIONS: {
@@ -1121,12 +1121,12 @@ function CccScene({ kind }: { kind: string }) {
       {Array.from({ length: n }, (_, i) => (
         <mesh key={i} position={[0, 0.004 + i * 0.006, 0]} castShadow>
           <cylinderGeometry args={[0.013, 0.013, 0.006, 16]} />
-          <meshStandardMaterial color="#e0b64a" metalness={0.55} roughness={0.35} />
+          <meshStandardMaterial color="#c9a227" metalness={0.55} roughness={0.35} />
         </mesh>
       ))}
     </group>
   );
-  const PEOPLE = ['#2f4f7f', '#b05a3c', '#3f7a55', '#6a4a8f'];
+  const PEOPLE = ['#2f4f7f', '#6f2b2b', '#4a7fb5', '#6a4a8f'];
 
   if (kind === 'partner') return (
     <group>
@@ -1140,7 +1140,7 @@ function CccScene({ kind }: { kind: string }) {
   if (kind === 'skill') return (
     <group>
       {box(0, 0, -0.04, 0.17, 0.07, 0.04, '#e6e2d6')}
-      {box(0, 0.035, -0.018, 0.07, 0.03, 0.004, '#2f4f3f')}
+      {box(0, 0.035, -0.018, 0.07, 0.03, 0.004, '#2a3238')}
       {box(-0.03, 0, 0.02, 0.05, 0.012, 0.022, '#c8a87a')}
       {box(0.04, 0, 0.02, 0.05, 0.012, 0.022, '#c8a87a')}
       <group position={[0, 0, 0.035]}><Figures n={4} w={0.14} d={0.01} colors={PEOPLE} /></group>
@@ -1159,8 +1159,8 @@ function CccScene({ kind }: { kind: string }) {
     <group>
       {[-0.06, 0, 0.06].map((x, i) => (
         <group key={x}>
-          {box(x, 0, -0.01, 0.045, 0.035, 0.035, i === 1 ? '#dfe6e0' : '#cdd8cf')}
-          {box(x, 0.035, -0.01, 0.038, 0.012, 0.03, '#5d6f63')}
+          {box(x, 0, -0.01, 0.045, 0.035, 0.035, i === 1 ? '#dde4ec' : '#c3ceda')}
+          {box(x, 0.035, -0.01, 0.038, 0.012, 0.03, '#5f6b75')}
         </group>
       ))}
       <group position={[0, 0, 0.035]}><Figures n={3} w={0.13} d={0.01} colors={PEOPLE} /></group>
@@ -1171,7 +1171,7 @@ function CccScene({ kind }: { kind: string }) {
       {box(0.02, 0, -0.04, 0.1, 0.06, 0.04, '#efe7d8')}
       <mesh position={[0.02, 0.055, -0.016]} rotation={[-0.5, 0, 0]} castShadow>
         <boxGeometry args={[0.1, 0.002, 0.03]} />
-        <meshStandardMaterial color="#c0392b" roughness={0.8} />
+        <meshStandardMaterial color="#6f2b2b" roughness={0.8} />
       </mesh>
       {box(-0.06, 0, -0.01, 0.05, 0.035, 0.03, '#8fb6d8')}
       <group position={[0.03, 0, 0.04]}><Figures n={3} w={0.08} d={0.01} colors={PEOPLE} /></group>
@@ -1449,7 +1449,7 @@ function Person({ h, top, bottom, skin, hair, bag = false }: {
       {bag && (
         <mesh position={[0, 1.05 * u, -0.17 * u]} castShadow>
           <boxGeometry args={[0.22 * u, 0.3 * u, 0.1 * u]} />
-          <meshStandardMaterial color="#c0392b" roughness={0.85} />
+          <meshStandardMaterial color="#5f6b75" roughness={0.85} />
         </mesh>
       )}
     </group>
@@ -1536,18 +1536,18 @@ function Figures({ n, w: spanW, d: spanD, colors, scale = 1 }: {
 }
 
 const TIERS = [
-  { t: '135 MASTER TRAINERS', c: '#8a3fd1', w: 0.34, n: 6 },
-  { t: '543 NODAL FACULTY', c: '#17a398', w: 0.46, n: 10 },
-  { t: '36,800 COLLEGE INTERNS', c: '#1e9e4a', w: 0.58, n: 14 },
-  { t: '4,32,000+ STUDENTS REACHED', c: '#e8721c', w: 0.70, n: 18 },
-  { t: 'FINAL TARGET  10 LAKH', c: '#f0b400', w: 0.82, n: 0 },
+  { t: '135 MASTER TRAINERS', c: '#3b3f8f', w: 0.34, n: 6 },
+  { t: '543 NODAL FACULTY', c: '#1f5f8f', w: 0.46, n: 10 },
+  { t: '36,800 COLLEGE INTERNS', c: '#1d4e89', w: 0.58, n: 14 },
+  { t: '4,32,000+ STUDENTS REACHED', c: '#2f6fd0', w: 0.70, n: 18 },
+  { t: 'FINAL TARGET  10 LAKH', c: '#c9a227', w: 0.82, n: 0 },
 ];
 
 const STACK = [
-  ['Education Department', '#1769d6'], ['Higher Education Dept.', '#7b3fd1'],
-  ['Collegiate & Technical Edn.', '#f0b400'], ['All State Universities', '#17a398'],
-  ['Degree & Polytechnic Colleges', '#1e9e4a'], ['Directorate of School Edn.', '#e8721c'],
-  ['SCERT', '#e0318b'], ['Government Schools', '#d93025'],
+  ['Education Department', '#11224a'], ['Higher Education Dept.', '#1d3f7a'],
+  ['Collegiate & Technical Edn.', '#c9a227'], ['All State Universities', '#1d4e89'],
+  ['Degree & Polytechnic Colleges', '#1769d6'], ['Directorate of School Edn.', '#2f6fd0'],
+  ['SCERT', '#4a7fb5'], ['Government Schools', '#6f2b2b'],
 ] as const;
 
 /** Simple sectioned building: floor slabs with figures between them. */
@@ -1591,7 +1591,7 @@ function MentorshipModel({ header, tiers, stack, banner }: {
   header: THREE.Texture; tiers: THREE.Texture[];
   stack: THREE.Texture[]; banner: THREE.Texture;
 }) {
-  const PEOPLE = ['#d93025', '#1769d6', '#f0b400', '#1e9e4a', '#7b3fd1', '#e8721c'];
+  const PEOPLE = ['#6f2b2b', '#1769d6', '#4a7fb5', '#2f6fd0', '#3b3f8f', '#1f5f8f'];
   return (
     <group>
       {/* base board */}
@@ -1601,7 +1601,7 @@ function MentorshipModel({ header, tiers, stack, banner }: {
       </mesh>
       <mesh position={[0, 0.032, 0]} receiveShadow>
         <boxGeometry args={[1.56, 0.006, 0.70]} />
-        <meshStandardMaterial color="#cfe4d2" roughness={0.9} />
+        <meshStandardMaterial color="#dde4ec" roughness={0.9} />
       </mesh>
       {/* bottom banner across the front edge */}
       <mesh position={[0, 0.018, 0.372]}>
@@ -1611,12 +1611,12 @@ function MentorshipModel({ header, tiers, stack, banner }: {
 
       {/* left: degree / polytechnic college */}
       <group position={[-0.56, 0.035, -0.04]}>
-        <MiniBuilding w={0.42} d={0.26} floors={2} wall="#e8b9c6" band="#e0318b"
+        <MiniBuilding w={0.42} d={0.26} floors={2} wall="#c3ceda" band="#1d3f7a"
           people={PEOPLE} />
       </group>
       {/* right: government school */}
       <group position={[0.58, 0.035, -0.02]}>
-        <MiniBuilding w={0.40} d={0.24} floors={1} wall="#d9c4a0" band="#e8721c"
+        <MiniBuilding w={0.40} d={0.24} floors={1} wall="#d9c4a0" band="#1f5f8f"
           people={PEOPLE} />
       </group>
 
@@ -1684,7 +1684,8 @@ function MentorshipModel({ header, tiers, stack, banner }: {
         <mesh key={i} position={[-0.33 + i * 0.11, 0.05, 0.25]} castShadow>
           <boxGeometry args={[0.095, 0.03, 0.07]} />
           <meshStandardMaterial
-            color={['#e0318b', '#1769d6', '#e8721c', '#17a398', '#1e9e4a', '#f0b400', '#d93025'][i]}
+            color={['#11224a', '#1d3f7a', '#1d4e89', '#1769d6', '#2f6fd0',
+              '#4a7fb5', '#c9a227'][i]}
             roughness={0.6} />
         </mesh>
       ))}
@@ -1693,20 +1694,20 @@ function MentorshipModel({ header, tiers, stack, banner }: {
 }
 
 const AEDP_STATIONS: { x: number; z: number; r: number; c: string; kind: string }[] = [
-  { x: -0.60, z: -0.04, r: 0.115, c: '#1b8f93', kind: 'books' },
-  { x: -0.26, z: 0.06, r: 0.115, c: '#e07b24', kind: 'people' },
-  { x: 0.05, z: -0.08, r: 0.105, c: '#c0392b', kind: 'workshop' },
-  { x: 0.33, z: 0.04, r: 0.105, c: '#1f6fd0', kind: 'gear' },
-  { x: 0.62, z: -0.02, r: 0.115, c: '#1e9e4a', kind: 'tower' },
+  { x: -0.60, z: -0.04, r: 0.115, c: '#1f5f8f', kind: 'books' },
+  { x: -0.26, z: 0.06, r: 0.115, c: '#3b3f8f', kind: 'people' },
+  { x: 0.05, z: -0.08, r: 0.105, c: '#6f2b2b', kind: 'workshop' },
+  { x: 0.33, z: 0.04, r: 0.105, c: '#1769d6', kind: 'gear' },
+  { x: 0.62, z: -0.02, r: 0.115, c: '#11224a', kind: 'tower' },
 ];
 
 function AedpModel({ band, cards }: { band: THREE.Texture; cards: THREE.Texture[] }) {
-  const PEOPLE = ['#1f6fd0', '#e07b24', '#1e9e4a', '#c0392b', '#f0b400'];
+  const PEOPLE = ['#1769d6', '#3b3f8f', '#2f6fd0', '#6f2b2b', '#4a7fb5'];
   const tree = (x: number, z: number, h: number) => (
     <group key={`${x}${z}`} position={[x, 0.036, z]}>
       <mesh position={[0, h / 2, 0]} castShadow>
         <coneGeometry args={[h * 0.4, h, 8]} />
-        <meshStandardMaterial color="#2f7d3f" roughness={0.9} />
+        <meshStandardMaterial color="#4a6b86" roughness={0.9} />
       </mesh>
     </group>
   );
@@ -1733,7 +1734,7 @@ function AedpModel({ band, cards }: { band: THREE.Texture; cards: THREE.Texture[
             <mesh key={b} position={[-0.06 + (b % 4) * 0.04, 0.038, -0.03 + Math.floor(b / 4) * 0.05]}
               rotation={[0, 0.2, 0]} castShadow>
               <boxGeometry args={[0.032, 0.02, 0.042]} />
-              <meshStandardMaterial color={b % 2 ? '#e07b24' : '#1b8f93'} roughness={0.8} />
+              <meshStandardMaterial color={b % 2 ? '#3b3f8f' : '#1f5f8f'} roughness={0.8} />
             </mesh>
           ))}
           {st.kind === 'people' && (
@@ -1745,11 +1746,11 @@ function AedpModel({ band, cards }: { band: THREE.Texture; cards: THREE.Texture[
             <group position={[0, 0.024, 0]}>
               <mesh position={[0, 0.04, -0.02]} castShadow>
                 <boxGeometry args={[0.13, 0.08, 0.09]} />
-                <meshStandardMaterial color="#c0392b" roughness={0.7} />
+                <meshStandardMaterial color="#6f2b2b" roughness={0.7} />
               </mesh>
               <mesh position={[0.03, 0.025, 0.04]} rotation={[0, 0.4, 0]} castShadow>
                 <boxGeometry args={[0.09, 0.05, 0.05]} />
-                <meshStandardMaterial color="#e8c84a" roughness={0.6} />
+                <meshStandardMaterial color="#c9a227" roughness={0.6} />
               </mesh>
             </group>
           )}
@@ -1757,7 +1758,7 @@ function AedpModel({ band, cards }: { band: THREE.Texture; cards: THREE.Texture[
             <group position={[0, 0.03, 0]}>
               <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
                 <cylinderGeometry args={[0.05, 0.05, 0.014, 12]} />
-                <meshStandardMaterial color="#e8c84a" metalness={0.5} roughness={0.4} />
+                <meshStandardMaterial color="#c9a227" metalness={0.5} roughness={0.4} />
               </mesh>
               <Figures n={6} w={0.14} d={0.08} colors={PEOPLE} />
             </group>
@@ -1766,7 +1767,7 @@ function AedpModel({ band, cards }: { band: THREE.Texture; cards: THREE.Texture[
             <group position={[0, 0.024, 0]}>
               <mesh position={[0, 0.11, -0.01]} castShadow>
                 <cylinderGeometry args={[0.022, 0.028, 0.22, 10]} />
-                <meshStandardMaterial color="#2f7d3f" roughness={0.7} />
+                <meshStandardMaterial color="#4a6b86" roughness={0.7} />
               </mesh>
               <mesh position={[0, 0.235, -0.01]} castShadow>
                 <boxGeometry args={[0.07, 0.012, 0.07]} />
@@ -2147,7 +2148,7 @@ function Draggable({
       {selected && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} raycast={() => null}>
           <ringGeometry args={[0.64, 0.84, 48]} />
-          <meshBasicMaterial color={rotateMode ? '#f2b705' : '#2f81f7'} transparent
+          <meshBasicMaterial color={rotateMode ? '#8fb3d9' : '#2f81f7'} transparent
             opacity={rotateMode ? 0.5 : 0.18} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       )}
@@ -2217,17 +2218,17 @@ function Stall({
     // One sign per station, then the centre plinth's own board last.
     signs: [
       ...CCC_STATIONS.map((st) => makeTierTexture(st.t, '#1b2a4a')),
-      makeTierTexture('FROM CLASSROOM TO CAREER', '#1b2a4a', '#d8a93c'),
+      makeTierTexture('FROM CLASSROOM TO CAREER', '#1b2a4a', '#c9a227'),
     ],
   }), []);
   const modelTex = useMemo(() => ({
-    tableA: makeBandTexture(MODEL_TITLES.mentorship, '#11224a', '#ffc425', 1.5, 0.13),
-    tableB: makeBandTexture('SKILLING TELANGANA · AEDP', '#12463f', '#ffffff', 1.5, 0.13),
+    tableA: makeBandTexture(MODEL_TITLES.mentorship, '#11224a', '#d8bb62', 1.5, 0.13),
+    tableB: makeBandTexture('SKILLING TELANGANA · AEDP', '#123a4a', '#ffffff', 1.5, 0.13),
     header: makeMentorshipHeader(),
-    banner: makeBandTexture(MODEL_TITLES.mentorshipSub, '#1e9e4a', '#ffffff', 1.5, 0.034),
+    banner: makeBandTexture(MODEL_TITLES.mentorshipSub, '#2f6fd0', '#ffffff', 1.5, 0.034),
     tiers: TIERS.map((t) => makeTierTexture(t.t, t.c)),
     stack: STACK.map(([t, c]) => makeTierTexture(t, c)),
-    aedpBand: makeBandTexture(MODEL_TITLES.aedp, '#12463f', '#ffffff', 1.56, 0.03),
+    aedpBand: makeBandTexture(MODEL_TITLES.aedp, '#123a4a', '#ffffff', 1.56, 0.03),
     cards: ['1 Curriculum revision', '2 New-age courses', '3 Faculty capacity',
       '4 Industry linkages', '5 Apprenticeship'].map((t) => makeTierTexture(t, '#ffffff', '#15306d')),
   }), []);
